@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LCDP test case v0.2 (element of template.cases)",
+  "type": "object",
+  "required": ["id", "intent", "title", "inputs", "expectedOutcome", "expectedOutputs", "rationale", "assertions", "provenance"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^TT-[0-9]{3,}-C[0-9]{2,}$"},
+    "intent": {"enum": ["valid", "invalid", "boundary"]},
+    "title": {"type": "string"},
+    "inputs": {"type": "object", "description": "one value per field instance of the template, e.g. PackedCorrectly@2"},
+    "expectedOutcome": {"enum": ["completes_on_path", "rejected_by_form", "diverges_from_path"],
+                        "description": "completes_on_path = same node path AND same DMN rules as the template"},
+    "rejectedField": {"type": "string"},
+    "expectedOutputs": {"type": "object"},
+    "rationale": {"type": "string"},
+    "assertions": {"type": "array", "items": {"type": "object", "required": ["type"],
+      "properties": {"type": {"enum": ["outcome", "pathEquals", "variableEquals", "decisionRule", "formRejects", "pathDiffers"]}}},
+      "description": "generated deterministically from the simulator, never copied from the LLM"},
+    "provenance": {"type": "object", "required": ["provider", "model", "attempt"]}
+  }
+}

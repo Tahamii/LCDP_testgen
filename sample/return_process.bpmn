@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  targetNamespace="http://example.org/return">
+  <bpmn:process id="InboundReturn" name="Inbound Return Delivery" isExecutable="true">
+
+    <bpmn:startEvent id="Start" name="Incoming Return Delivery">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="CustomerID" label="Customer" type="string"/>
+          <camunda:formField id="Price" label="Price" type="double"/>
+          <camunda:formField id="Resolution" label="Resolution" type="enum">
+            <camunda:value id="Refund" name="Refund"/>
+            <camunda:value id="Reshipment" name="Reshipment"/>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>F_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="Fork" name="Fork"/>
+
+    <bpmn:userTask id="CheckProductQuality" name="Check Product Quality">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="ProductCondition" label="Condition of the Product" type="enum">
+            <camunda:value id="LikeNew" name="Like New"/>
+            <camunda:value id="VeryGood" name="Very Good"/>
+            <camunda:value id="Good" name="Good"/>
+            <camunda:value id="Acceptable" name="Acceptable"/>
+          </camunda:formField>
+          <camunda:formField id="ProductBroken" label="Broken?" type="boolean"/>
+        </camunda:formData>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:businessRuleTask id="DetermineProductValue" name="Determine Product Value" camunda:decisionRef="determineProductValue"/>
+    <bpmn:exclusiveGateway id="Gw_Resalable" name="Product Resalable?" default="F_warehouse"/>
+    <bpmn:userTask id="DisposeProduct" name="Dispose of Product"/>
+    <bpmn:userTask id="PutAwayWarehouse" name="Put Away in Warehouse"/>
+    <bpmn:exclusiveGateway id="Merge_Resale" name="Merge resale"/>
+
+    <bpmn:serviceTask id="GetCustomerData" name="Get Customer Data" camunda:class="org.example.GetCustomerData"/>
+    <bpmn:exclusiveGateway id="Gw_Refund" name="Refund or Reshipment?"/>
+    <bpmn:serviceTask id="ExecuteRefund" name="Execute Refund" camunda:class="org.example.ExecuteRefund"/>
+    <bpmn:userTask id="ArrangeShipment" name="Arrange new Shipment"/>
+    <bpmn:exclusiveGateway id="Merge_Pack" name="Merge packing"/>
+    <bpmn:userTask id="PackParcel" name="Packing a Parcel"/>
+    <bpmn:userTask id="QualityCheck" name="Quality Check">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="PackedCorrectly" label="Parcel packed correctly?" type="boolean"/>
+        </camunda:formData>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Packed" name="Parcel Packed Correctly?" default="F_repack"/>
+    <bpmn:serviceTask id="UnpackParcel" name="Unpacking the Parcel" camunda:class="org.example.Unpack"/>
+    <bpmn:serviceTask id="DeliverParcel" name="Deliver Parcel" camunda:class="org.example.Deliver"/>
+    <bpmn:exclusiveGateway id="Merge_Done" name="Merge done"/>
+
+    <bpmn:parallelGateway id="Join" name="Join"/>
+    <bpmn:endEvent id="End" name="Incoming Return Completed"/>
+
+    <bpmn:sequenceFlow id="F_start" sourceRef="Start" targetRef="Fork"/>
+    <bpmn:sequenceFlow id="F_fork_a" sourceRef="Fork" targetRef="CheckProductQuality"/>
+    <bpmn:sequenceFlow id="F_fork_b" sourceRef="Fork" targetRef="GetCustomerData"/>
+    <bpmn:sequenceFlow id="F_check_rule" sourceRef="CheckProductQuality" targetRef="DetermineProductValue"/>
+    <bpmn:sequenceFlow id="F_rule_gw" sourceRef="DetermineProductValue" targetRef="Gw_Resalable"/>
+    <bpmn:sequenceFlow id="F_dispose" name="no" sourceRef="Gw_Resalable" targetRef="DisposeProduct">
+      <bpmn:conditionExpression>${ProductScore &lt; 0.5 || ProductBroken == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_warehouse" name="yes" sourceRef="Gw_Resalable" targetRef="PutAwayWarehouse"/>
+    <bpmn:sequenceFlow id="F_dispose_m" sourceRef="DisposeProduct" targetRef="Merge_Resale"/>
+    <bpmn:sequenceFlow id="F_wh_m" sourceRef="PutAwayWarehouse" targetRef="Merge_Resale"/>
+    <bpmn:sequenceFlow id="F_resale_join" sourceRef="Merge_Resale" targetRef="Join"/>
+
+    <bpmn:sequenceFlow id="F_cust_gw" sourceRef="GetCustomerData" targetRef="Gw_Refund"/>
+    <bpmn:sequenceFlow id="F_refund" sourceRef="Gw_Refund" targetRef="ExecuteRefund">
+      <bpmn:conditionExpression>${Resolution == 'Refund'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_reship" sourceRef="Gw_Refund" targetRef="ArrangeShipment">
+      <bpmn:conditionExpression>${Resolution == 'Reshipment'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_arrange_m" sourceRef="ArrangeShipment" targetRef="Merge_Pack"/>
+    <bpmn:sequenceFlow id="F_m_pack" sourceRef="Merge_Pack" targetRef="PackParcel"/>
+    <bpmn:sequenceFlow id="F_pack_qc" sourceRef="PackParcel" targetRef="QualityCheck"/>
+    <bpmn:sequenceFlow id="F_qc_gw" sourceRef="QualityCheck" targetRef="Gw_Packed"/>
+    <bpmn:sequenceFlow id="F_packed" sourceRef="Gw_Packed" targetRef="DeliverParcel">
+      <bpmn:conditionExpression>${PackedCorrectly == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_repack" sourceRef="Gw_Packed" targetRef="UnpackParcel"/>
+    <bpmn:sequenceFlow id="F_unpack_m" sourceRef="UnpackParcel" targetRef="Merge_Pack"/>
+    <bpmn:sequenceFlow id="F_deliver_done" sourceRef="DeliverParcel" targetRef="Merge_Done"/>
+    <bpmn:sequenceFlow id="F_refund_done" sourceRef="ExecuteRefund" targetRef="Merge_Done"/>
+    <bpmn:sequenceFlow id="F_done_join" sourceRef="Merge_Done" targetRef="Join"/>
+    <bpmn:sequenceFlow id="F_join_end" sourceRef="Join" targetRef="End"/>
+  </bpmn:process>
+</bpmn:definitions>

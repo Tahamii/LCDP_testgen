@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+
+# کش و فایلهای موقت ابزارها
+.llm_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# خروجیها و پوشههای تولیدشده
+out/
+out2/
+example_output/
+example_output_phase2/
+backup for outs v1/
+
+# فایلهای HTML تولیدشده (اگر خروجی خودکار هستن)
+deepseek_html_20261226_*.html
+
+# محیط مجازی (اگر داری)
+.venv/
+venv/
+env/
+.conda/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# فایلهای سیستمی
+Thumbs.db

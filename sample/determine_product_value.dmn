@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="defs" name="defs" namespace="http://example.org/dmn">
+  <decision id="determineProductValue" name="Determine Product Value">
+    <decisionTable id="dt" hitPolicy="UNIQUE">
+      <input id="in1" label="ProductCondition"><inputExpression id="ie1" typeRef="string"><text>ProductCondition</text></inputExpression></input>
+      <input id="in2" label="Price"><inputExpression id="ie2" typeRef="double"><text>Price</text></inputExpression></input>
+      <output id="out1" label="ProductScore" name="ProductScore" typeRef="double"/>
+      <rule id="r1"><inputEntry id="r1a"><text>"LikeNew"</text></inputEntry><inputEntry id="r1b"><text>-</text></inputEntry><outputEntry id="r1c"><text>1.00</text></outputEntry></rule>
+      <rule id="r2"><inputEntry id="r2a"><text>"VeryGood"</text></inputEntry><inputEntry id="r2b"><text>&gt; 100</text></inputEntry><outputEntry id="r2c"><text>0.90</text></outputEntry></rule>
+      <rule id="r3"><inputEntry id="r3a"><text>"VeryGood"</text></inputEntry><inputEntry id="r3b"><text>&lt;= 100</text></inputEntry><outputEntry id="r3c"><text>0.75</text></outputEntry></rule>
+      <rule id="r4"><inputEntry id="r4a"><text>"Good"</text></inputEntry><inputEntry id="r4b"><text>&gt; 80</text></inputEntry><outputEntry id="r4c"><text>0.70</text></outputEntry></rule>
+      <rule id="r5"><inputEntry id="r5a"><text>"Good"</text></inputEntry><inputEntry id="r5b"><text>&lt;= 80</text></inputEntry><outputEntry id="r5c"><text>0.60</text></outputEntry></rule>
+      <rule id="r6"><inputEntry id="r6a"><text>"Acceptable"</text></inputEntry><inputEntry id="r6b"><text>&gt; 120</text></inputEntry><outputEntry id="r6c"><text>0.60</text></outputEntry></rule>
+      <rule id="r7"><inputEntry id="r7a"><text>"Acceptable"</text></inputEntry><inputEntry id="r7b"><text>&lt;= 120</text></inputEntry><outputEntry id="r7c"><text>0.20</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+</definitions>

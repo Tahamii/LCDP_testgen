@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LCDP test template v0.1",
+  "type": "object",
+  "required": ["schemaVersion", "templateId", "process", "path", "flows", "loops", "decisions", "fields",
+               "constraints", "derivedOutputs", "mocks", "testIntents", "oracle", "cases"],
+  "properties": {
+    "schemaVersion": {"const": "0.1"},
+    "templateId": {"type": "string", "pattern": "^TT-[0-9]{3,}$"},
+    "process": {"type": "object", "required": ["id", "name"]},
+    "path": {"type": "array", "minItems": 2, "items": {"type": "object", "required": ["id", "name", "type"]}},
+    "flows": {"type": "array", "items": {"type": "string"}},
+    "loops": {"type": "array", "items": {"type": "object", "required": ["entry", "backEdge", "iterations"]}},
+    "decisions": {"type": "array", "items": {"type": "object", "required": ["task", "decision", "rule", "outputs"]}},
+    "fields": {"type": "array", "items": {
+      "type": "object",
+      "required": ["instance", "name", "type", "domain", "suggestedValues", "boundaryValues"],
+      "properties": {
+        "domain": {"type": "object", "required": ["kind"]},
+        "suggestedValues": {"type": "array"},
+        "boundaryValues": {"type": "array", "items": {"type": "object", "required": ["value", "inside"]}}}}},
+    "constraints": {"type": "array", "items": {"type": "object", "required": ["origin", "atoms"]}},
+    "derivedOutputs": {"type": "object"},
+    "mocks": {"type": "array", "items": {"type": "object", "required": ["taskId", "mock"]}},
+    "testIntents": {"type": "array", "items": {"enum": ["valid", "invalid", "boundary"]}},
+    "oracle": {"type": "object", "required": ["expectedPath", "expectedOutputs", "assertions"]},
+    "cases": {"type": "array", "description": "Filled in phase 2 by the LLM pipeline."}
+  }
+}
