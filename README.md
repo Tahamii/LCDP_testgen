@@ -47,7 +47,7 @@
         --templates out/templates --out out2 --provider offline
     # فاز ۲
     export GEMINI_API_KEY=...
-    python3 -m lcdp_testgen generate ... --provider anthropic --model <نام مدل> --cache-dir .llm_cache --lang fa
+    python3 -m lcdp_testgen generate ... --provider Gemini --model <نام مدل> --cache-dir .llm_cache --lang fa
     python3 -m unittest discover -s tests -v
 
 گزینه‌ها: `--max-cases` (پیش‌فرض ۱۲)، `--retries` (دور بازخورد، پیش‌فرض ۱)، `--limit N` (فقط N قالب اول؛ برای آزمایش ارزان)، `--cache-dir` (فراخوانی‌های تکراری رایگان و تکرارپذیر)، `--lang fa|en` (زبان `title`/`rationale`). مدل پیش‌فرض از `LCDP_MODEL` خوانده می‌شود.
@@ -58,7 +58,7 @@
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `simulator.py` | اجرای **واقعی** BPMN+DMN با ورودی مشخص (دروازه‌ها، شاخه‌های موازی، حلقه، اعتبارسنجی فرم، جدول DMN). همان معنای `engine.py` را دارد، پس مسیرها مستقیماً قابل مقایسه‌اند. |
 | `prompt.py`    | پرامپت سیستمی (نقش، دسته‌ها، قواعد، Schema خروجی، مثال Few-shot) + پیام کاربر (قالب فشرده + جدول‌های DMN به متن).                                                       |
-| `llm.py`       | کلاینت Anthropic (فقط `urllib`)، کلاینت `offline`، کش دیسکی.                                                                                                            |
+| `llm.py`       | کلاینت Gemini (فقط `urllib`)، کلاینت `offline`، کش دیسکی.                                                                                                               |
 | `validator.py` | اعتبارسنجی چندلایه و ساخت `assertions` قطعی.                                                                                                                            |
 | `pipeline.py`  | قالب → پرامپت → LLM → اعتبارسنجی → بازخورد → ثبت؛ و محاسبهٔ معیارها (`report.json`, `report.md`).                                                                       |
 

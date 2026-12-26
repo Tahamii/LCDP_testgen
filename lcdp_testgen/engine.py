@@ -11,6 +11,8 @@ import operator
 from itertools import product
 from typing import Dict, List
 
+from numpy import var
+
 from . import conditions as C
 from .bpmn import Model
 from .dmn import Decision, parse_unary, literal
@@ -264,10 +266,16 @@ class Walker:
     # --------------------------------------------------------------- DMN
     def apply_decision(self, node, st):
         dec = self.decisions.get(node.decision_ref)
+        print(f"DEBUG apply_decision: node={node.id}, dec={dec.id if dec else None}, inputs={[i['var'] for i in dec.inputs] if dec else None}")
         if dec is None:
             self.warnings.append(f"task {node.id}: decision {node.decision_ref!r} not found; skipped")
             return [st]
         out = []
+        base_domains = dict(st.domains)
+        for inp in dec.inputs:
+            var = inp["var"]
+            if var not in base_domains and var not in st.known:
+                base_domains[var] = make_domain(inp["type"])
         for idx, rule in enumerate(dec.rules, start=1):
             per_input = [parse_unary(cell) for cell in rule["inputs"]]
             for combo in product(*per_input):

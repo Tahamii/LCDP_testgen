@@ -6,11 +6,20 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import shutil
 
 from .bpmn import parse_bpmn
 from .dmn import parse_dmn
 from .engine import Walker
 from .template import build_template, coverage, validate_template
+
+
+
+def _clean_outputs(out: str):
+    p = pathlib.Path(out)
+    if p.exists():
+        shutil.rmtree(p)
+    p.mkdir(parents=True, exist_ok=True)
 
 
 def generate(bpmn_path, dmn_paths, max_iterations=1):
@@ -40,6 +49,7 @@ def generate_cases(argv):
     ap.add_argument("--lang", choices=["fa", "en"], default="fa")
     ap.add_argument("--limit", type=int, default=None, help="only the first N templates")
     a = ap.parse_args(argv)
+    _clean_outputs(a.out) 
     model = parse_bpmn(a.bpmn)
     decisions = {}
     for p in a.dmn:
@@ -71,6 +81,7 @@ def main(argv=None):
                     help="how many times each loop back-edge may be taken (default 1)")
     a = ap.parse_args(argv)
 
+    _clean_outputs(a.out)
     model, decisions, templates, warnings = generate(a.bpmn, a.dmn, a.max_iterations)
     out = pathlib.Path(a.out)
     (out / "templates").mkdir(parents=True, exist_ok=True)

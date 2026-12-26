@@ -4,7 +4,7 @@ import json, glob, os
 # مسیرها را نسبت به محل اجرای اسکریپت در نظر می‌گیریم
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-tt_files = sorted(glob.glob(os.path.join(ROOT, "out2", "template", "TT-*.json")))
+tt_files = sorted(glob.glob(os.path.join(ROOT, "out2", "templates", "TT-*.json")))
 report = os.path.join(ROOT, "out2", "report.json")
 bpmn_files = sorted(
     glob.glob(os.path.join(ROOT, "sample", "*.bpmn")) +
